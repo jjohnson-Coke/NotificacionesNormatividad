@@ -1,6 +1,6 @@
 import { animate, motion, useReducedMotion, type MotionStyle, type Variants } from 'framer-motion';
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { marca } from './content';
+import { marca, PENDIENTE } from './content';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -21,6 +21,21 @@ export const growV: Variants = {
   center: { scaleX: 1, opacity: 1, transition: { duration: 0.6, ease: EASE } },
 };
 
+/** Texto con marcadores «{pendiente}», que se muestran como «[pendiente]» resaltado en violeta. */
+export function Rich({ text }: { text: string }) {
+  const parts = nb(text).split(PENDIENTE);
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={i}>
+          {p}
+          {i < parts.length - 1 && <mark className="pendiente">[pendiente]</mark>}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function Item({ className, style, children }: { className?: string; style?: MotionStyle; children?: ReactNode }) {
   return (
     <motion.div className={className} style={style} variants={itemV}>
@@ -29,7 +44,12 @@ export function Item({ className, style, children }: { className?: string; style
   );
 }
 
-export function CountUp({ to, suffix = '', delay = 0.35, duration = 1.1 }: { to: number; suffix?: string; delay?: number; duration?: number }) {
+export function CountUp({ to, suffix = '', delay = 0.35, duration = 1.1 }: { to: number | null; suffix?: string; delay?: number; duration?: number }) {
+  if (to === null) return <mark className="pendiente">[pendiente]</mark>;
+  return <CountUpNum to={to} suffix={suffix} delay={delay} duration={duration} />;
+}
+
+function CountUpNum({ to, suffix, delay, duration }: { to: number; suffix: string; delay: number; duration: number }) {
   const reduce = useReducedMotion();
   const [v, setV] = useState(reduce ? to : 0);
   useEffect(() => {
@@ -82,7 +102,7 @@ export function Internal({ etiqueta, titulo, subtitulo, children, arc }: { etiqu
           {etiqueta}
         </Item>
         <Item className="title">
-          <h1>{nb(titulo)}</h1>
+          <h1><Rich text={titulo} /></h1>
         </Item>
         {subtitulo && <Item className="subtitle">{subtitulo}</Item>}
         <div className="internal-body">{children}</div>

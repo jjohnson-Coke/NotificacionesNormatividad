@@ -1,6 +1,11 @@
 # Estrategia de notificaciones · Normatividad (TEC360 · VPAF)
 
 Presentación web (Vite + React + TypeScript + Framer Motion) para la sesión de alineación con Normatividad.
+Solo incluye lo que no es PIDA (PIDA tiene su propia presentación).
+
+- **Versión anterior completa** (Normatividad + PIDA, 8 slides): rama `respaldo/normatividad-con-pida`.
+- **Cifras pendientes:** en `src/content.ts`, los valores en `null` se ven como «[pendiente]» en violeta
+  (correos de Normatividad sin PIDA, con ajuste y a mano; decisiones por momento).
 
 ## Uso local
 

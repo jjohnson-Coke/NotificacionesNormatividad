@@ -1,7 +1,7 @@
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Fragment, useEffect, useState } from 'react';
-import { asIs, canalesLeyenda, canalesSlide, FECHA_VALIDACION, journey, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
-import { Arc, CountUp, growV, Internal, Item, lineV, nb } from './ui';
+import { asIs, canalesLeyenda, FECHA_VALIDACION, journey, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
+import { Arc, CountUp, growV, Internal, Item, lineV, nb, Rich } from './ui';
 
 /* ---------------- 1 · Portada ---------------- */
 export function Portada() {
@@ -46,20 +46,24 @@ export function AsIs() {
           </div>
         ))}
       </Item>
-      <Item className="callout">
-        <strong>{asIs.callout.destacado}</strong> {asIs.callout.texto}
-      </Item>
+      {asIs.callout && (
+        <Item className="callout">
+          <strong>{asIs.callout.destacado}</strong> {asIs.callout.texto}
+        </Item>
+      )}
     </Internal>
   );
 }
 
 /* ---------------- 3 · To Be ---------------- */
+/** Animación «hoy → To Be». Si la cifra de hoy está pendiente, muestra el To Be fijo. */
 function Morph() {
   const { desde, hacia } = toBe;
   const reduce = useReducedMotion();
-  const [v, setV] = useState(desde);
-  const [done, setDone] = useState(false);
+  const [v, setV] = useState(desde ?? hacia);
+  const [done, setDone] = useState(desde === null);
   useEffect(() => {
+    if (desde === null) return;
     if (reduce) {
       const t = setTimeout(() => { setV(hacia); setDone(true); }, 900);
       return () => clearTimeout(t);
@@ -70,7 +74,7 @@ function Morph() {
     });
     return () => c.stop();
   }, [desde, hacia, reduce]);
-  const p = (desde - v) / (desde - hacia); // 0 → 1
+  const p = desde === null ? 1 : (desde - v) / (desde - hacia); // 0 → 1
   const scale = reduce ? 1 : 1 - 0.16 * Math.sin(Math.PI * p);
   return (
     <Item className="morph">
@@ -87,10 +91,12 @@ function Morph() {
         </AnimatePresence>
       </div>
       <div className="morph-bar">
-        <div className="morph-bar-fill" style={{ width: `${(v / desde) * 100}%` }} />
+        <div className="morph-bar-fill" style={{ width: desde === null ? '100%' : `${(v / desde) * 100}%` }} />
       </div>
       <div className="morph-caption">
-        <span className={done ? 'is-dim' : 'is-on'}><b>{desde}</b>{toBe.leyendaDesde}</span>
+        <span className={done ? 'is-dim' : 'is-on'}>
+          {desde === null ? <mark className="pendiente pendiente--dark">[pendiente]</mark> : <b>{desde}</b>} {toBe.leyendaDesde}
+        </span>
         <span className={done ? 'is-on is-cian' : 'is-dim'}><span className="morph-arrow" aria-hidden="true">→ </span><b>{hacia}</b>{toBe.leyendaHacia}</span>
       </div>
     </Item>
@@ -100,114 +106,47 @@ function Morph() {
 export function ToBe() {
   return (
     <Internal etiqueta={toBe.etiqueta} titulo={toBe.titulo}>
-      <div className="tobe-main">
+      <div className="tobe-main tobe-main--norm">
         <Morph />
-        <div className="decisions">
-          {toBe.decisiones.map((d, i) => (
-            <Item key={d.verbo} className="decision">
-              <div className="decision-head">
-                <span className="decision-verb">{d.verbo}</span>
-                <span className="decision-num"><CountUp to={d.valor} delay={0.5 + i * 0.08} /></span>
-              </div>
-              <p className="decision-text">{d.texto}</p>
+        <div className="tobe-right">
+          <div className="split">
+            <Item className="split-title">{toBe.repartoTitulo}</Item>
+            <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
+              {toBe.reparto.map((r) => (
+                <div key={r.tipo} className={`seg seg--${r.tipo}`} style={{ flexGrow: r.valor }}>
+                  {r.valor}
+                </div>
+              ))}
+            </motion.div>
+            <Item className="split-legend split-legend--row">
+              {toBe.reparto.map((r) => (
+                <span key={r.tipo} className="legend-item">
+                  <span className={`swatch seg--${r.tipo}`} />
+                  <span><strong>{r.valor}</strong>&nbsp;{r.texto}</span>
+                </span>
+              ))}
             </Item>
-          ))}
-          <Item className="tobe-callout">{toBe.callout}</Item>
-        </div>
-      </div>
-      <div className="splits">
-        <div className="split">
-          <Item className="split-title">{toBe.repartoTitulo}</Item>
-          <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
-            {toBe.reparto.map((r) => (
-              <div key={r.tipo} className={`seg seg--${r.tipo}`} style={{ flexGrow: r.valor }}>
-                {r.valor}
-              </div>
-            ))}
-          </motion.div>
-          <Item className="split-legend">
-            {toBe.reparto.map((r) => (
-              <span key={r.tipo} className="legend-item">
-                <span className={`swatch seg--${r.tipo}`} />
-                <span><strong>{r.valor}</strong>&nbsp;{r.texto}</span>
-              </span>
-            ))}
-          </Item>
-        </div>
-        <div className="split">
-          <Item className="split-title">{toBe.canalesTitulo}</Item>
-          <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
-            {toBe.canales.map((c) => (
-              <div key={c.clave} className={`seg seg--${c.clave}`} style={{ flexGrow: c.valor }}>
-                {c.valor}
-              </div>
-            ))}
-          </motion.div>
-          <Item className="split-legend">
-            {toBe.canales.map((c) => (
-              <span key={c.clave} className="legend-item">
-                <span className={`swatch seg--${c.clave}`} />
-                <span><strong>{c.valor}</strong>&nbsp;{c.texto}</span>
-              </span>
-            ))}
-          </Item>
+          </div>
+          <div className="split">
+            <Item className="split-title">{toBe.canalesTitulo}</Item>
+            <div className="canal-cards">
+              {toBe.canales.map((c) => (
+                <Item key={c.combo} className={`canal-card canal-card--${c.combo.replace(/\+/g, '')}`}>
+                  <div className="canal-card-num"><CountUp to={c.valor} delay={0.5} /></div>
+                  <h3>{c.titulo}</h3>
+                  <p>{c.texto}</p>
+                </Item>
+              ))}
+            </div>
+          </div>
+          <Item className="pending-note"><Rich text={toBe.decisionesNota} /></Item>
         </div>
       </div>
     </Internal>
   );
 }
 
-/* ---------------- 4 · Canales ---------------- */
-export function Canales() {
-  const c = canalesSlide;
-  const maxH = Math.max(...c.hibridos.map((h) => h.valor));
-  return (
-    <Internal etiqueta={c.etiqueta} titulo={c.titulo} subtitulo={c.subtitulo}>
-      <div className="ch-cards">
-        {c.reparto.map((r, i) => (
-          <Item key={r.combo} className={`ch-card${r.acento ? ' ch-card--accent' : ''}${r.valor === 0 ? ' ch-card--zero' : ''}`}>
-            <div className="ch-num"><CountUp to={r.valor} delay={0.4 + i * 0.06} /></div>
-            <h3>{r.titulo}</h3>
-            <p>{r.texto}</p>
-          </Item>
-        ))}
-      </div>
-      <div className="ch-bottom">
-        <div className="ch-hib">
-          <Item className="split-title">{c.hibridosTitulo}</Item>
-          {c.hibridos.map((h) => (
-            <Item key={h.combo} className="ch-row">
-              <div className="ch-row-num">{h.valor}</div>
-              <div className="ch-row-track">
-                <motion.div className="ch-row-fill" variants={growV} style={{ originX: 0, width: `${(h.valor / maxH) * 100}%` }} />
-              </div>
-              <p className="ch-row-text"><strong>{h.titulo}:</strong> {h.texto}</p>
-            </Item>
-          ))}
-        </div>
-        <div className="ch-side">
-          <Item className="split-title">{c.presenciaTitulo}</Item>
-          {c.presencia.map((p) => (
-            <Item key={p.canal} className="ch-ind">
-              <div className="ch-ind-head">
-                <span className="ch-ind-name">{p.nombre}</span>
-                <span className="ch-ind-val"><CountUp to={p.valor} delay={0.7} /> de {c.deTotal}</span>
-              </div>
-              <div className="ch-ind-track">
-                <div className={`ch-ind-fill ch-ind-fill--${p.canal}`} style={{ width: `${(p.valor / c.deTotal) * 100}%` }} />
-                {p.respaldo ? <div className="ch-ind-fill ch-ind-fill--respaldo" style={{ width: `${(p.respaldo / c.deTotal) * 100}%` }} /> : null}
-              </div>
-              {p.nota && <div className="ch-ind-note">{p.nota}</div>}
-            </Item>
-          ))}
-          <Item className="tobe-callout ch-callout">{c.callout}</Item>
-        </div>
-      </div>
-    </Internal>
-  );
-}
-
-/* ---------------- 5–7 · Línea del tiempo ---------------- */
+/* ---------------- 4 · Línea del tiempo ---------------- */
 function MomentRow({ m }: { m: Moment }) {
   const estilo = m.type === 'I' ? 'interno' : m.via;
   return (
@@ -265,7 +204,7 @@ export function Timeline({ i }: { i: number }) {
   const t = timelineSlides[i];
   return (
     <Internal etiqueta={t.etiqueta} titulo={t.titulo}>
-      <div className="tl-cols" style={{ gridTemplateColumns: t.anchos.map((a) => `${a}fr`).join(' ') }}>
+      <div className={`tl-cols${t.columnas.length === 1 ? ' tl-cols--single' : ''}`} style={{ gridTemplateColumns: t.anchos.map((a) => `${a}fr`).join(' ') }}>
         {t.columnas.map((col, ci) => (
           <div key={ci} className="tl-col">
             {col.map((s) => <StageBlock key={s.id} s={s} />)}
@@ -277,7 +216,7 @@ export function Timeline({ i }: { i: number }) {
   );
 }
 
-/* ---------------- 7 · Journey ---------------- */
+/* ---------------- 5 · Journey ---------------- */
 function Fecha() {
   return FECHA_VALIDACION ? <strong>{FECHA_VALIDACION}</strong> : <mark className="fecha-pendiente">[FECHA]</mark>;
 }
