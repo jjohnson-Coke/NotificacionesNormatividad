@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, MotionConfig, type Variants } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { slides } from './content';
-import { AsIs, Journey, Portada, Timeline, ToBe } from './slides';
+import { Journey, Portada, Timeline } from './slides';
 import { EASE, IconCollapse, IconExpand } from './ui';
 
 const N = slides.length;
@@ -23,8 +23,6 @@ function renderSlide(i: number) {
   const s = slides[i];
   switch (s.kind) {
     case 'portada': return <Portada />;
-    case 'asIs': return <AsIs />;
-    case 'toBe': return <ToBe />;
     case 'timeline': return <Timeline i={s.timelineIndex!} />;
     case 'journey': return <Journey />;
   }

@@ -2,10 +2,10 @@
 
 Presentación web (Vite + React + TypeScript + Framer Motion) para la sesión de alineación con Normatividad.
 Solo incluye lo que no es PIDA (PIDA tiene su propia presentación).
+Son 3 slides: Portada, Línea del tiempo (6 momentos de Vivencia de propuesta de valor) y Tu tramo del journey.
 
 - **Versión anterior completa** (Normatividad + PIDA, 8 slides): rama `respaldo/normatividad-con-pida`.
-- **Cifras pendientes:** en `src/content.ts`, los valores en `null` se ven como «[pendiente]» en violeta
-  (correos de Normatividad sin PIDA, con ajuste y a mano; decisiones por momento).
+- **Fecha pendiente:** mientras `FECHA_VALIDACION` sea `null` se ve «[FECHA]» en violeta.
 
 ## Uso local
 
