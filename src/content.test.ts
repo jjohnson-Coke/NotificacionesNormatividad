@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asIs, journey, stages, timelineSlides, toBe, type MomentType } from './content';
+import { asIs, canalesSlide, journey, slides, stages, timelineSlides, toBe, type Combo, type MomentType } from './content';
 
 const allStages = timelineSlides.flatMap((s) => s.columnas.flat());
 const allMoments = allStages.flatMap((s) => s.moments);
@@ -83,6 +83,56 @@ describe('Canales (slide 3 y etiquetas de la línea del tiempo)', () => {
       'Tu calendario de implementación', 'Cierre PIDA único', 'Tu insignia digital PIDA está lista',
     ]);
     expect(toBe.callout).toContain('solo 5 correos');
+  });
+});
+
+describe('Slide Canales', () => {
+  /** Combinación calculada solo a partir del texto de la etiqueta de cada momento. */
+  const combo = (m: (typeof allMoments)[number]): Combo => {
+    if (m.type === 'I' || m.canal === 'Confirmación automática de Calendly') return 'interno';
+    if (m.via === 'respaldo') return 'respaldo';
+    const c = /^Correo/.test(m.canal), cy = /Cypher/.test(m.canal), w = /WhatsApp/.test(m.canal);
+    return ([c && 'C', cy && 'Cy', w && 'W'].filter(Boolean).join('+') || '?') as Combo;
+  };
+  const n = (k: Combo) => allMoments.filter((m) => combo(m) === k).length;
+  const hibridos: Combo[] = ['Cy+W', 'C+Cy', 'C+Cy+W', 'respaldo', 'C+W'];
+
+  it('va entre «Antes → después» y «Línea del tiempo 1/3»; la presentación tiene 8 slides', () => {
+    expect(slides.map((s) => s.nav)).toEqual([
+      'Portada', 'Lo que vimos', 'Antes → después', 'Canales',
+      'Línea del tiempo 1/3', 'Línea del tiempo 2/3', 'Línea del tiempo 3/3', 'Tu tramo del journey',
+    ]);
+  });
+
+  it('reparto: 5 solo correo, 6 solo Cypher, 0 solo WhatsApp, 22 híbridos, 4 internos = 37', () => {
+    const r = Object.fromEntries(canalesSlide.reparto.map((x) => [x.combo, x.valor]));
+    expect(r.C).toBe(n('C'));
+    expect(r.Cy).toBe(n('Cy'));
+    expect(r.W).toBe(n('W'));
+    expect(r.interno).toBe(n('interno'));
+    expect(r.hibrido).toBe(hibridos.reduce((a, k) => a + n(k), 0));
+    expect(canalesSlide.reparto.reduce((a, x) => a + x.valor, 0)).toBe(37);
+  });
+
+  it('cada combinación de híbridos coincide con las etiquetas y suma 22', () => {
+    for (const h of canalesSlide.hibridos) expect(h.valor, h.titulo).toBe(n(h.combo));
+    expect(canalesSlide.hibridos.reduce((a, h) => a + h.valor, 0)).toBe(22);
+  });
+
+  it('presencia: Cypher 25 y correo 16 + 3 de respaldo', () => {
+    const p = Object.fromEntries(canalesSlide.presencia.map((x) => [x.canal, x]));
+    expect(p.cypher.valor).toBe(allMoments.filter((m) => combo(m) !== 'interno' && /Cypher/.test(m.canal)).length);
+    expect(p.correo.valor).toBe(allMoments.filter((m) => /^C(\+|$)/.test(combo(m))).length);
+    expect(p.correo.respaldo).toBe(n('respaldo'));
+  });
+
+  it('presencia de WhatsApp: 17 = 14 con WhatsApp en la etiqueta + 3 de respaldo (pendiente de confirmar)', () => {
+    // La slide cuenta WhatsApp en los 3 momentos de respaldo, pero sus etiquetas
+    // («Cypher · correo solo si…») no lo mencionan. Ver dudas de contenido.
+    const conEtiqueta = allMoments.filter((m) => /WhatsApp/.test(m.canal)).length;
+    expect(conEtiqueta).toBe(14);
+    const p = canalesSlide.presencia.find((x) => x.canal === 'whatsapp')!;
+    expect(p.valor).toBe(conEtiqueta + n('respaldo'));
   });
 });
 

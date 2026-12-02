@@ -71,7 +71,7 @@ export function Footer() {
   );
 }
 
-export function Internal({ etiqueta, titulo, children, arc }: { etiqueta: string; titulo: string; children: ReactNode; arc?: boolean }) {
+export function Internal({ etiqueta, titulo, subtitulo, children, arc }: { etiqueta: string; titulo: string; subtitulo?: string; children: ReactNode; arc?: boolean }) {
   return (
     <>
       <div className="stripe" />
@@ -84,6 +84,7 @@ export function Internal({ etiqueta, titulo, children, arc }: { etiqueta: string
         <Item className="title">
           <h1>{nb(titulo)}</h1>
         </Item>
+        {subtitulo && <Item className="subtitle">{subtitulo}</Item>}
         <div className="internal-body">{children}</div>
       </div>
       <Footer />

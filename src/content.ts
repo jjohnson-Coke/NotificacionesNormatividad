@@ -108,7 +108,40 @@ export const toBe = {
   ],
 };
 
-/* ---------- Slides 4–6 · Tu línea del tiempo ---------- */
+/* ---------- Slide 4 · Canales ---------- */
+/** Combinación de canales. El test la calcula desde la etiqueta de cada momento. */
+export type Combo = 'C' | 'Cy' | 'W' | 'hibrido' | 'interno' | 'Cy+W' | 'C+Cy' | 'C+Cy+W' | 'respaldo' | 'C+W';
+
+export const canalesSlide = {
+  etiqueta: '3 · CANALES',
+  titulo: '¿Por dónde llegan los 37 momentos?',
+  subtitulo: 'Cypher se vuelve el canal principal; el correo queda para lo normativo y lo formal.',
+  reparto: [
+    { combo: 'C' as Combo, valor: 5, titulo: 'Solo correo', texto: 'Comunicaciones normativas o formales. Son Bajas, Pausa del PIDA, Baja temporal PIDA, Reactivación sin respuesta y Del certificado a la certificación (con invitación).' },
+    { combo: 'Cy' as Combo, valor: 6, titulo: 'Solo Cypher', texto: 'Viven en el portal y no sale correo. Son la liga de Calendly fija, las preguntas frecuentes del PIDA, la guía «Tu ruta PIDA», los 2 de «Ajustes a tu entrega» y el aviso de cambio de calificación.' },
+    { combo: 'W' as Combo, valor: 0, titulo: 'Solo WhatsApp', texto: 'WhatsApp nunca va solo; siempre refuerza otro canal y solo llega si el aprendedor dio su consentimiento (opt-in).' },
+    { combo: 'hibrido' as Combo, valor: 22, titulo: 'Híbridos', texto: 'Combinan 2 o más canales.', acento: true },
+    { combo: 'interno' as Combo, valor: 4, titulo: 'Internos o automáticos', texto: 'Kit del evaluador, Registro del evaluador, Ticket a soporte y la confirmación automática de Calendly.' },
+  ],
+  hibridosTitulo: 'Cómo se combinan los 22 híbridos',
+  hibridos: [
+    { combo: 'Cy+W' as Combo, valor: 8, titulo: 'Cypher + WhatsApp', texto: 'recordatorios de entrega (propuesta, avance y final), agendas (retroalimentación, coaching, presentación final) y los 2 «Aún no agendas».' },
+    { combo: 'C+Cy' as Combo, valor: 5, titulo: 'Correo + Cypher', texto: 'Constancias, Tercer intento, Tu calendario de implementación, Cierre PIDA único y Cierre no aprobatorio.' },
+    { combo: 'C+Cy+W' as Combo, valor: 3, titulo: 'Correo + Cypher + WhatsApp', texto: 'las 2 prórrogas y la Última oportunidad por reglamento.' },
+    { combo: 'respaldo' as Combo, valor: 3, titulo: 'Cypher + WhatsApp, y correo solo de respaldo', texto: '2 «Te falta una carta» (correo solo si no se corrige en 24 h) y «No te conectaste» (correo solo si la calificación es menor a 80).' },
+    { combo: 'C+W' as Combo, valor: 3, titulo: 'Correo + WhatsApp', texto: 'Convocatoria a la sesión de arranque y las 2 «Tu insignia digital está lista».' },
+  ],
+  presenciaTitulo: 'Presencia de cada canal',
+  presencia: [
+    { canal: 'cypher', nombre: 'Cypher', valor: 25, nota: '' },
+    { canal: 'whatsapp', nombre: 'WhatsApp', valor: 17, nota: 'siempre opcional, con opt-in' },
+    { canal: 'correo', nombre: 'Correo', valor: 16, nota: 'siempre, más 3 solo de respaldo', respaldo: 3 },
+  ] as { canal: string; nombre: string; valor: number; nota: string; respaldo?: number }[],
+  deTotal: 37,
+  callout: 'Un aprendedor PIDA al que todo le sale bien recibe solo 5 correos del equipo; todo lo demás le llega por Cypher.',
+};
+
+/* ---------- Slides 5–7 · Tu línea del tiempo ---------- */
 const N = 'Normatividad';
 
 export const stages: Record<string, Stage> = {
@@ -210,13 +243,13 @@ export const timelineSlides = [
   { parte: '3/3', columnas: [[stages.pidaFinal], [stages.cierre, stages.reconocimiento]], anchos: [1, 1] },
 ].map((s) => ({
   ...s,
-  etiqueta: `3 · TU LÍNEA DEL TIEMPO (${s.parte})`,
+  etiqueta: `4 · TU LÍNEA DEL TIEMPO (${s.parte})`,
   titulo: `Dónde viven tus correos (${s.parte})`,
 }));
 
 /* ---------- Slide 7 · Tu tramo del journey ---------- */
 export const journey = {
-  etiqueta: '4 · TU TRAMO DEL JOURNEY',
+  etiqueta: '5 · TU TRAMO DEL JOURNEY',
   titulo: 'Un solo journey, cuatro equipos',
   etapas: [
     { nombre: 'Descubrimiento', equipos: 'Marketing' },
@@ -238,7 +271,7 @@ export const journey = {
 };
 
 /* ---------- Orden de slides, nombres de navegación y notas ---------- */
-export type SlideKind = 'portada' | 'asIs' | 'toBe' | 'timeline' | 'journey';
+export type SlideKind = 'portada' | 'asIs' | 'toBe' | 'canales' | 'timeline' | 'journey';
 
 export const slides: { kind: SlideKind; nav: string; dark?: boolean; timelineIndex?: number; notas: string }[] = [
   {
@@ -252,6 +285,10 @@ export const slides: { kind: SlideKind; nav: string; dark?: boolean; timelineInd
   {
     kind: 'toBe', nav: 'Antes → después',
     notas: '≈12 min. Es el cambio más grande y el que más libera al equipo: 102 correos se vuelven 37 momentos, y solo 13 los recibe todo mundo. Las 2 piezas restantes son mixtas (Mantener/Sacar en la página de Calendly; Automatizar/Fusionar en coaching). Pregunta directa: ¿algo de esto no es viable? Nota: la insignia digital aparece en dos momentos (programas sin PIDA y Reconocimiento); confirmar si es intencional.',
+  },
+  {
+    kind: 'canales', nav: 'Canales',
+    notas: '≈3 min. Esta es la foto de canales. Lo clave: 6 momentos salen por completo del correo, 22 combinan canales y Cypher participa en 25 de los 37. WhatsApp nunca va solo. El correo se queda en 16 momentos, porque es lo normativo, lo formal o lleva invitación, y en 3 más solo como respaldo.',
   },
   { kind: 'timeline', nav: 'Línea del tiempo 1/3', timelineIndex: 0, notas: notasLinea },
   { kind: 'timeline', nav: 'Línea del tiempo 2/3', timelineIndex: 1, notas: notasLinea },

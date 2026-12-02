@@ -1,6 +1,6 @@
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Fragment, useEffect, useState } from 'react';
-import { asIs, canalesLeyenda, FECHA_VALIDACION, journey, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
+import { asIs, canalesLeyenda, canalesSlide, FECHA_VALIDACION, journey, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
 import { Arc, CountUp, growV, Internal, Item, lineV, nb } from './ui';
 
 /* ---------------- 1 · Portada ---------------- */
@@ -157,7 +157,57 @@ export function ToBe() {
   );
 }
 
-/* ---------------- 4–6 · Línea del tiempo ---------------- */
+/* ---------------- 4 · Canales ---------------- */
+export function Canales() {
+  const c = canalesSlide;
+  const maxH = Math.max(...c.hibridos.map((h) => h.valor));
+  return (
+    <Internal etiqueta={c.etiqueta} titulo={c.titulo} subtitulo={c.subtitulo}>
+      <div className="ch-cards">
+        {c.reparto.map((r, i) => (
+          <Item key={r.combo} className={`ch-card${r.acento ? ' ch-card--accent' : ''}${r.valor === 0 ? ' ch-card--zero' : ''}`}>
+            <div className="ch-num"><CountUp to={r.valor} delay={0.4 + i * 0.06} /></div>
+            <h3>{r.titulo}</h3>
+            <p>{r.texto}</p>
+          </Item>
+        ))}
+      </div>
+      <div className="ch-bottom">
+        <div className="ch-hib">
+          <Item className="split-title">{c.hibridosTitulo}</Item>
+          {c.hibridos.map((h) => (
+            <Item key={h.combo} className="ch-row">
+              <div className="ch-row-num">{h.valor}</div>
+              <div className="ch-row-track">
+                <motion.div className="ch-row-fill" variants={growV} style={{ originX: 0, width: `${(h.valor / maxH) * 100}%` }} />
+              </div>
+              <p className="ch-row-text"><strong>{h.titulo}:</strong> {h.texto}</p>
+            </Item>
+          ))}
+        </div>
+        <div className="ch-side">
+          <Item className="split-title">{c.presenciaTitulo}</Item>
+          {c.presencia.map((p) => (
+            <Item key={p.canal} className="ch-ind">
+              <div className="ch-ind-head">
+                <span className="ch-ind-name">{p.nombre}</span>
+                <span className="ch-ind-val"><CountUp to={p.valor} delay={0.7} /> de {c.deTotal}</span>
+              </div>
+              <div className="ch-ind-track">
+                <div className={`ch-ind-fill ch-ind-fill--${p.canal}`} style={{ width: `${(p.valor / c.deTotal) * 100}%` }} />
+                {p.respaldo ? <div className="ch-ind-fill ch-ind-fill--respaldo" style={{ width: `${(p.respaldo / c.deTotal) * 100}%` }} /> : null}
+              </div>
+              {p.nota && <div className="ch-ind-note">{p.nota}</div>}
+            </Item>
+          ))}
+          <Item className="tobe-callout ch-callout">{c.callout}</Item>
+        </div>
+      </div>
+    </Internal>
+  );
+}
+
+/* ---------------- 5–7 · Línea del tiempo ---------------- */
 function MomentRow({ m }: { m: Moment }) {
   const estilo = m.type === 'I' ? 'interno' : m.via;
   return (
