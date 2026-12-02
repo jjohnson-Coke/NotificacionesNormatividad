@@ -1,6 +1,6 @@
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Fragment, useEffect, useState } from 'react';
-import { asIs, FECHA_VALIDACION, journey, pills, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
+import { asIs, canalesLeyenda, FECHA_VALIDACION, journey, portada, timelineLegend, timelineSlides, toBe, type Moment, type Stage } from './content';
 import { Arc, CountUp, growV, Internal, Item, lineV, nb } from './ui';
 
 /* ---------------- 1 · Portada ---------------- */
@@ -112,25 +112,46 @@ export function ToBe() {
               <p className="decision-text">{d.texto}</p>
             </Item>
           ))}
+          <Item className="tobe-callout">{toBe.callout}</Item>
         </div>
       </div>
-      <div className="split">
-        <Item className="split-title">{toBe.repartoTitulo}</Item>
-        <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
-          {toBe.reparto.map((r) => (
-            <div key={r.tipo} className={`seg seg--${r.tipo}`} style={{ flexGrow: r.valor }}>
-              {r.valor}
-            </div>
-          ))}
-        </motion.div>
-        <Item className="split-legend">
-          {toBe.reparto.map((r) => (
-            <span key={r.tipo} className="legend-item">
-              <span className={`swatch seg--${r.tipo}`} />
-              <strong>{r.valor}</strong>&nbsp;{r.texto}
-            </span>
-          ))}
-        </Item>
+      <div className="splits">
+        <div className="split">
+          <Item className="split-title">{toBe.repartoTitulo}</Item>
+          <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
+            {toBe.reparto.map((r) => (
+              <div key={r.tipo} className={`seg seg--${r.tipo}`} style={{ flexGrow: r.valor }}>
+                {r.valor}
+              </div>
+            ))}
+          </motion.div>
+          <Item className="split-legend">
+            {toBe.reparto.map((r) => (
+              <span key={r.tipo} className="legend-item">
+                <span className={`swatch seg--${r.tipo}`} />
+                <span><strong>{r.valor}</strong>&nbsp;{r.texto}</span>
+              </span>
+            ))}
+          </Item>
+        </div>
+        <div className="split">
+          <Item className="split-title">{toBe.canalesTitulo}</Item>
+          <motion.div className="split-bar" variants={growV} style={{ originX: 0 }}>
+            {toBe.canales.map((c) => (
+              <div key={c.clave} className={`seg seg--${c.clave}`} style={{ flexGrow: c.valor }}>
+                {c.valor}
+              </div>
+            ))}
+          </motion.div>
+          <Item className="split-legend">
+            {toBe.canales.map((c) => (
+              <span key={c.clave} className="legend-item">
+                <span className={`swatch seg--${c.clave}`} />
+                <span><strong>{c.valor}</strong>&nbsp;{c.texto}</span>
+              </span>
+            ))}
+          </Item>
+        </div>
       </div>
     </Internal>
   );
@@ -138,15 +159,14 @@ export function ToBe() {
 
 /* ---------------- 4–6 · Línea del tiempo ---------------- */
 function MomentRow({ m }: { m: Moment }) {
-  const pill = m.type === 'I' || m.type === 'Pl' ? pills[m.type] : null;
+  const estilo = m.type === 'I' ? 'interno' : m.via;
   return (
     <div className={`moment moment--${m.type}`}>
       <motion.span className="moment-line" variants={lineV} style={{ originY: 0 }} />
       <Item className="moment-text">
         <span className="moment-name">{m.name}</span>
         <span className="moment-trigger"> · {m.trigger}</span>
-        {pill && <span className="pill">{pill}</span>}
-        {m.pill && <span className="pill">{m.pill}</span>}
+        <span className={`pill pill--${estilo}`}>{m.canal}</span>
       </Item>
     </div>
   );
@@ -171,12 +191,22 @@ function StageBlock({ s }: { s: Stage }) {
 export function TimelineLegend() {
   return (
     <Item className="tl-legend">
-      {timelineLegend.map((l) => (
-        <span key={l.tipo} className="legend-item">
-          <span className={`legend-line moment--${l.tipo}`} />
-          {l.texto}
-        </span>
-      ))}
+      <div className="tl-legend-row">
+        {timelineLegend.map((l) => (
+          <span key={l.tipo} className="legend-item">
+            <span className={`legend-line moment--${l.tipo}`} />
+            {l.texto}
+          </span>
+        ))}
+      </div>
+      <div className="tl-legend-canales">
+        {canalesLeyenda.map((c) => (
+          <span key={c.via} className="legend-canal">
+            <span className={`pill pill--${c.via}`}>{c.nombre}</span>
+            <span>{c.texto}</span>
+          </span>
+        ))}
+      </div>
     </Item>
   );
 }
@@ -185,7 +215,7 @@ export function Timeline({ i }: { i: number }) {
   const t = timelineSlides[i];
   return (
     <Internal etiqueta={t.etiqueta} titulo={t.titulo}>
-      <div className="tl-cols">
+      <div className="tl-cols" style={{ gridTemplateColumns: t.anchos.map((a) => `${a}fr`).join(' ') }}>
         {t.columnas.map((col, ci) => (
           <div key={ci} className="tl-col">
             {col.map((s) => <StageBlock key={s.id} s={s} />)}
@@ -199,7 +229,7 @@ export function Timeline({ i }: { i: number }) {
 
 /* ---------------- 7 · Journey ---------------- */
 function Fecha() {
-  return FECHA_VALIDACION ? <strong>{FECHA_VALIDACION}</strong> : <mark className="fecha-pendiente">[fecha]</mark>;
+  return FECHA_VALIDACION ? <strong>{FECHA_VALIDACION}</strong> : <mark className="fecha-pendiente">[FECHA]</mark>;
 }
 
 export function Journey() {

@@ -33,6 +33,59 @@ describe('Línea del tiempo', () => {
   });
 });
 
+describe('Canales (slide 3 y etiquetas de la línea del tiempo)', () => {
+  const via = (...v: string[]) => allMoments.filter((m) => v.includes(m.via)).length;
+  const bloque = Object.fromEntries(toBe.canales.map((c) => [c.clave, c]));
+
+  it('las decisiones suman 37: 12 + 9 + 9 + 5 + 2 mixtos', () => {
+    expect(toBe.decisiones.map((d) => d.valor)).toEqual([12, 9, 9, 5, 2]);
+    expect(toBe.decisiones.reduce((a, d) => a + d.valor, 0)).toBe(toBe.hacia);
+  });
+
+  it('todos los momentos tienen etiqueta de canal', () => {
+    for (const m of allMoments) expect(m.canal.trim(), m.name).not.toBe('');
+  });
+
+  it('16 sin correo, 3 de respaldo y 18 por correo (8 también con Cypher)', () => {
+    expect(via('cypher', 'interno')).toBe(16);
+    expect(via('respaldo')).toBe(3);
+    expect(via('correo', 'correoCypher')).toBe(18);
+    expect(via('correoCypher')).toBe(8);
+    expect(bloque.sinCorreo.valor).toBe(via('cypher', 'interno'));
+    expect(bloque.respaldo.valor).toBe(via('respaldo'));
+    expect(bloque.correo.valor).toBe(via('correo', 'correoCypher'));
+    expect(bloque.correo.tambienCypher).toBe(via('correoCypher'));
+    expect(toBe.canales.reduce((a, c) => a + c.valor, 0)).toBe(37);
+  });
+
+  it('el respaldo son las 2 «Te falta una carta» y «No te conectaste»', () => {
+    expect(allMoments.filter((m) => m.via === 'respaldo').map((m) => m.name)).toEqual([
+      'Te falta una carta', 'No te conectaste', 'Te falta una carta (validación)',
+    ]);
+  });
+
+  it('el etiquetado es coherente con el texto: Cypher sin «Correo» no manda correo', () => {
+    for (const m of allMoments) {
+      if (m.via === 'cypher') expect(m.canal.startsWith('Cypher'), m.name).toBe(true);
+      if (m.via === 'correoCypher') expect(m.canal, m.name).toMatch(/Correo.*Cypher/);
+      if (m.via === 'respaldo') expect(m.canal, m.name).toMatch(/^Cypher · correo solo si/);
+    }
+  });
+
+  it('camino feliz PIDA: solo 5 correos del equipo', () => {
+    const pida = ['pidaArranque', 'pidaPropuesta', 'pidaImplementacion', 'pidaFinal', 'cierre', 'reconocimiento'];
+    const correos = pida
+      .flatMap((id) => stages[id].moments)
+      .filter((m) => m.type === 'P' && (m.via === 'correo' || m.via === 'correoCypher'))
+      .map((m) => m.name);
+    expect(correos).toEqual([
+      'Del certificado a la certificación', 'Convocatoria a la sesión de arranque',
+      'Tu calendario de implementación', 'Cierre PIDA único', 'Tu insignia digital PIDA está lista',
+    ]);
+    expect(toBe.callout).toContain('solo 5 correos');
+  });
+});
+
 describe('Journey', () => {
   const byName = Object.fromEntries(journey.etapas.map((e) => [e.nombre, e]));
   it('Vivencia 4, Certificación PIDA 28 (7 + 11 + 4 + 6), Cierre y reconocimiento 5 (4 + 1)', () => {
