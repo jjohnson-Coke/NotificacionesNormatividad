@@ -5,7 +5,7 @@ Solo incluye lo que no es PIDA (PIDA tiene su propia presentación).
 Son 3 slides: Portada, Línea del tiempo (6 momentos de Vivencia de propuesta de valor) y Tu tramo del journey.
 
 - **Versión anterior completa** (Normatividad + PIDA, 8 slides): rama `respaldo/normatividad-con-pida`.
-- **Fecha pendiente:** mientras `FECHA_VALIDACION` sea `null` se ve «[FECHA]» en violeta.
+- **Fecha de confirmación:** `FECHA_VALIDACION` en `src/content.ts` (hoy: 9 de diciembre).
 
 ## Uso local
 

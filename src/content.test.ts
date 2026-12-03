@@ -41,12 +41,15 @@ describe('Línea del tiempo', () => {
 });
 
 describe('Journey', () => {
+  it('pide a Normatividad 2 acuerdos: validar dueños y confirmar la estrategia', () => {
+    expect(journey.acuerdos.map((a) => a.titulo)).toEqual(['Validar dueños', 'Confirmar la estrategia']);
+  });
+
   it('Vivencia de propuesta de valor lleva los 6 momentos de Normatividad', () => {
     const conMomentos = journey.etapas.filter((e) => e.momentos !== undefined);
     expect(conMomentos.map((e) => e.nombre)).toEqual(['Vivencia de propuesta de valor']);
     for (const e of conMomentos) {
       expect(e.momentos).toBe(e.etapasLinea!.reduce((a, id) => a + stages[id].moments.length, 0));
     }
-    expect(journey.acuerdos[0].texto).toContain(`tus ${allMoments.length} momentos`);
   });
 });

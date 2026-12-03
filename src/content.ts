@@ -8,7 +8,7 @@
    ========================================================================== */
 
 /** Fecha límite de validación. Mientras sea null se muestra «[FECHA]» resaltada en violeta. */
-export const FECHA_VALIDACION: string | null = null; // p. ej. '5 de diciembre de 2026'
+export const FECHA_VALIDACION: string | null = '9 de diciembre';
 
 /** Marcador que se muestra resaltado en violeta dentro de un texto. */
 export const PENDIENTE = '{pendiente}';
@@ -112,10 +112,8 @@ export const journey = {
   sufijoMomentos: 'momentos',
   acuerdosTitulo: 'Lo que necesitamos de Normatividad',
   acuerdos: [
-    { titulo: 'Validar las fichas', texto: 'Revisar en «VERSIÓN PULIDA» tus 6 momentos y marcar lo que no sea viable.' },
-    { titulo: 'Confirmar dueños', texto: 'Un responsable por cada envío, sin correos huérfanos.' },
-    { titulo: 'Priorizar', texto: 'Definir con qué cambios arrancamos y cuáles necesitan apoyo de plataforma.' },
-    { titulo: 'Fecha de validación', texto: 'Respuesta del equipo a más tardar el {fecha}.' },
+    { titulo: 'Validar dueños', texto: 'Un responsable por cada envío, sin correos huérfanos.' },
+    { titulo: 'Confirmar la estrategia', texto: 'El equipo confirma esta estrategia a más tardar el {fecha}.' },
   ],
 };
 
@@ -130,6 +128,6 @@ export const slides: { kind: SlideKind; nav: string; dark?: boolean; timelineInd
   { kind: 'timeline', nav: 'Línea del tiempo', timelineIndex: 0, notas: notasLinea },
   {
     kind: 'journey', nav: 'Tu tramo del journey',
-    notas: '≈10 min. Cerrar con los acuerdos: priorizar es lo más importante. Definir la fecha de validación.',
+    notas: '≈10 min. Cerrar con los dos acuerdos: validar un dueño por cada envío y confirmar la estrategia a más tardar el 9 de diciembre.',
   },
 ];

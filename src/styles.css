@@ -169,7 +169,7 @@ h1, h2, h3 { font-weight: 800; }
 .chev--norm .chev-name { font-size: 25px; }
 .chev--norm .chev-team { color: #DCE6F2; }
 .chev-count { margin-top: 12px; font-size: 28px; white-space: nowrap; font-weight: 800; color: var(--cian); }
-.agreements { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.agreements { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .agreement { background: var(--card); border: 1px solid var(--borde); border-radius: 20px; padding: 26px 30px 30px; }
 .agreement-num { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 52px; border-radius: 12px; background: var(--navy); color: var(--cian); font-size: 26px; font-weight: 800; }
 .agreement h3 { margin-top: 16px; font-size: 30px; line-height: 1.2; color: var(--navy); }
